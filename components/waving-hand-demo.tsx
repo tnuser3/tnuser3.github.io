@@ -34,6 +34,21 @@ const INTRO_FADE_DELAY_S = 0.45;
  *  seconds — measured from when the intro starts fading in. */
 const INTRO_HOLD_S = 2;
 
+/** Skills revealed beneath the compacted intro. Icons are served as 48px
+ *  SVGs by skillicons.dev; order is the display order. */
+const SKILLS: { id: string; label: string }[] = [
+  { id: "nodejs", label: "Node.js" },
+  { id: "php", label: "PHP" },
+  { id: "dotnet", label: ".NET" },
+  { id: "postgres", label: "PostgreSQL" },
+  { id: "linux", label: "Linux" },
+  { id: "js", label: "JavaScript" },
+  { id: "cs", label: "C#" },
+  { id: "react", label: "React" },
+  { id: "ts", label: "TypeScript" },
+  { id: "nextjs", label: "Next.js" },
+];
+
 /** Shared enter animation for the intro copy; `delay` staggers each line. */
 function introTransition(delay: number) {
   return {
@@ -136,6 +151,50 @@ export function WavingHandDemo() {
               experience building scalable infrastructure and high-quality
               backend systems.
             </motion.p>
+
+            {/* Skills: rises in once the intro compacts; the icons stagger
+                in just after the section lands. */}
+            {compact && (
+              <motion.section
+                initial={{ opacity: 0, y: 24 }}
+                animate={{ opacity: 1, y: 0 }}
+                transition={{
+                  delay: 0.35,
+                  duration: 0.5,
+                  ease: "easeOut",
+                }}
+                className="mt-10 w-full max-w-2xl"
+              >
+                <h2 className="text-2xl font-semibold text-white">Skills</h2>
+                <p className="mt-2 text-sm leading-relaxed text-neutral-400">
+                  Skills, Software, and experience after years of learning
+                  from trial and error. These skills are demonstrated on
+                  several projects and businesses.
+                </p>
+                <ul className="mt-6 flex flex-wrap items-center justify-center gap-3">
+                  {SKILLS.map((skill, i) => (
+                    <motion.li
+                      key={skill.id}
+                      initial={{ opacity: 0, y: 16 }}
+                      animate={{ opacity: 1, y: 0 }}
+                      transition={{
+                        delay: 0.55 + i * 0.07,
+                        duration: 0.4,
+                        ease: "easeOut",
+                      }}
+                    >
+                      {/* eslint-disable-next-line @next/next/no-img-element */}
+                      <img
+                        src={`https://skillicons.dev/icons?i=${skill.id}&theme=dark`}
+                        alt={skill.label}
+                        width={48}
+                        height={48}
+                      />
+                    </motion.li>
+                  ))}
+                </ul>
+              </motion.section>
+            )}
           </div>
         )}
       </main>
