@@ -10,8 +10,8 @@
  *   3. exits by shooting up out of the frame quickly, and never returns,
  *   4. once the hand is gone, an intro — "Hi, I'm tnuser." plus a short
  *      description — fades in,
- *   5. after a 2s hold the intro shrinks to the top of the page and
- *      Projects / Skills / Contact cards stagger in beneath it.
+ *   5. after a 2s hold the intro shrinks to the top of the page; the
+ *      area beneath is reserved for content to come.
  *
  * Black theme: the page is near-black and the hand is filled white, so it
  * stands out on the dark background. Clicking the hand skips the rest of
@@ -34,14 +34,6 @@ const INTRO_FADE_DELAY_S = 0.45;
  *  seconds — measured from when the intro starts fading in. */
 const INTRO_HOLD_S = 2;
 
-/** Cards revealed beneath the compacted intro. Static for now — no routes
- *  exist yet, so they aren't links. */
-const CARDS = [
-  { title: "Projects", description: "Things I've built and shipped." },
-  { title: "Skills", description: "Tools and technologies I work with." },
-  { title: "Contact", description: "How to reach me." },
-];
-
 /** Shared enter animation for the intro copy; `delay` staggers each line. */
 function introTransition(delay: number) {
   return {
@@ -53,7 +45,7 @@ function introTransition(delay: number) {
 
 export function WavingHandDemo() {
   const [visible, setVisible] = useState(true);
-  // Once true, the intro has shrunk to the top and the cards are shown.
+  // Once true, the intro has shrunk to the top of the page.
   const [compact, setCompact] = useState(false);
 
   // The wave plays exactly once; when its cycle elapses the hand exits and
@@ -113,8 +105,7 @@ export function WavingHandDemo() {
             overlaps the hand. Absolutely positioned so it doesn't share
             flex flow with the exiting hand. When `compact` flips, the
             container tops out and the type scales down; `layout` on each
-            element turns that into one smooth shrink-and-move, and the
-            cards stagger in beneath. */}
+            element turns that into one smooth shrink-and-move. */}
         {!visible && (
           <div
             className={`absolute inset-0 flex flex-col items-center px-6 text-center ${
@@ -145,32 +136,6 @@ export function WavingHandDemo() {
               experience building scalable infrastructure and high-quality
               backend systems.
             </motion.p>
-
-            {/* Cards: staggered in shortly after the shrink starts. */}
-            {compact && (
-              <div className="mt-10 grid w-full max-w-3xl grid-cols-1 gap-4 sm:grid-cols-3 sm:gap-5">
-                {CARDS.map((card, i) => (
-                  <motion.div
-                    key={card.title}
-                    initial={{ opacity: 0, y: 24 }}
-                    animate={{ opacity: 1, y: 0 }}
-                    transition={{
-                      delay: 0.35 + i * 0.12,
-                      duration: 0.5,
-                      ease: "easeOut",
-                    }}
-                    className="rounded-xl border border-neutral-800 bg-neutral-900/60 p-6 text-left transition-colors hover:border-neutral-600"
-                  >
-                    <h2 className="text-lg font-semibold text-white">
-                      {card.title}
-                    </h2>
-                    <p className="mt-2 text-sm leading-relaxed text-neutral-400">
-                      {card.description}
-                    </p>
-                  </motion.div>
-                ))}
-              </div>
-            )}
           </div>
         )}
       </main>
