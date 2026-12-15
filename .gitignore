@@ -22,7 +22,11 @@
 
 # misc
 .DS_Store
+Thumbs.db
 *.pem
+
+# playwright-mcp artifacts
+.playwright-mcp/
 
 # debug
 npm-debug.log*
