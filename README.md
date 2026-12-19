@@ -1,8 +1,8 @@
 # tnuser — personal website
 
 Single-page portfolio site: an animated intro (waving liquid-glass hand
-over a dithering shader background), followed by a snap-scrolled skills
-screen.
+over a dithering shader background), followed by snap-scrolled skills
+and contact screens.
 
 ## Stack
 

@@ -3,9 +3,9 @@
   hand-glass-mask.svg — solid white silhouette of the waving hand, used as
   a CSS mask-image by components/liquid-glass-hand.tsx.
 
-  Same 20 paths as components/waving-hand-svg.tsx (verbatim, minus the
+  Same 20 paths as components/waving-hand-paths.ts (verbatim, minus the
   source file's translate(-5.85 -5.30) wrapper), same "6 0 80 80" viewBox
-  as that component, filled white so the mask's alpha is 1 over the whole
+  as that file, filled white so the mask's alpha is 1 over the whole
   hand and 0 elsewhere.
 
   Why a file instead of reusing clipPath: the hand artwork is line art —
