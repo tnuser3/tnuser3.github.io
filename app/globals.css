@@ -3,6 +3,22 @@
 :root {
   --background: #0a0a0a;
   --foreground: #ededed;
+
+  /* Corner radii, concentric: a rounded child inset by the panel's
+   * padding derives its radius as outer − gap, so its corner curve
+   * shares the panel's corner center instead of looking arbitrary. */
+  --radius-panel: 24px;
+  --radius-panel-inset: 28px;
+  --radius-panel-inner: max(var(--radius-panel) - var(--radius-panel-inset), 0px);
+}
+
+@supports (corner-shape: squircle) {
+  :root {
+    /* A squircle's fuller curve reads sharper than a round corner at
+     * the same radius, so the radius grows where corner-shape exists.
+     * 32px keeps the concentric inner radius positive (32 − 28 = 4px). */
+    --radius-panel: 32px;
+  }
 }
 
 @theme inline {
@@ -16,4 +32,72 @@ body {
   background: var(--background);
   color: var(--foreground);
   font-family: var(--font-geist-sans), var(--font-geist-mono), Arial, sans-serif;
+}
+
+/* Smooth-compact: interpolates the intro copy's font-size and margin as
+ * real properties while the flex stack re-centers around it each frame.
+ * This replaces framer's `layout` projection, which scale-animates the
+ * text box and snaps when the transform clears at the end. */
+.smooth-compact {
+  transition:
+    font-size 0.6s ease-in-out,
+    margin-top 0.6s ease-in-out;
+}
+
+/* Snap scroller: hide the scrollbar. The three screens are snap-aligned,
+ * so the scrollbar adds nothing, and hiding it avoids a layout shift
+ * when the scroller is unlocked after the intro. */
+.no-scrollbar {
+  scrollbar-width: none;
+}
+
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
+}
+
+/* Text-backdrop: a barely-visible black panel behind a section's title
+ * and description, easing the copy off the dithered background. The
+ * fill lives on a ::before blurred at its edges, so the panel fades out
+ * instead of ending on a hard line. `-on` fades the panel in and pads
+ * the text away from the edges; the base class carries the hidden,
+ * unpadded endpoint so the intro's entrance is one transition. */
+.text-backdrop {
+  position: relative;
+  z-index: 0;
+  transition: padding 0.6s ease-in-out;
+}
+
+.text-backdrop::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  border-radius: var(--radius-panel);
+  /* Squircle corners (superellipse(2)) where supported; browsers
+   * without corner-shape drop this declaration and render the plain
+   * rounded corners above. */
+  corner-shape: squircle;
+  background-color: rgba(10, 10, 10, 0.4);
+  filter: blur(16px);
+  opacity: 0;
+  transition: opacity 0.6s ease-in-out;
+}
+
+.text-backdrop-on {
+  padding: var(--radius-panel-inset);
+}
+
+.text-backdrop-on::before {
+  opacity: 1;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .smooth-compact {
+    transition: none;
+  }
+
+  .text-backdrop,
+  .text-backdrop::before {
+    transition: none;
+  }
 }
