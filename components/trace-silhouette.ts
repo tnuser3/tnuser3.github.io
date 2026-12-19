@@ -1,17 +1,15 @@
 /**
- * Alpha-contour tracing for GradientOutline's silhouette comet.
+ * Alpha-contour tracing for an SVG's true silhouette.
  *
- * Rasterizes an inline SVG's markup to a canvas, reads the alpha channel,
- * traces the outline contour(s) with Moore-neighbor boundary following
- * (after a light blur + threshold for smooth edges), simplifies each loop
- * with Ramer–Douglas–Peucker, and returns combined SVG path data plus the
- * total path length — everything needed to stroke the true outline and run
- * a dash ("comet") along it.
+ * Rasterizes SVG markup to a canvas, reads the alpha channel, traces the
+ * outline contour(s) with Moore-neighbor boundary following (after a light
+ * blur + threshold for smooth edges), simplifies each loop with
+ * Ramer–Douglas–Peucker, and returns combined SVG path data plus the total
+ * path length.
  *
- * All coordinates are returned in CSS pixels of the SVG's rendered box
- * (mapped from the viewBox through `preserveAspectRatio: xMidYMid meet`),
- * so the stroke width, dash array and dash offset all share one unit
- * system with the path.
+ * All coordinates are in CSS pixels of the SVG's rendered box (mapped from
+ * the viewBox through `preserveAspectRatio: xMidYMid meet`), so strokes
+ * share one unit system with the path.
  */
 
 export interface SilhouetteTrace {
@@ -30,6 +28,7 @@ export async function traceSilhouette(
   viewBox: { x: number; y: number; width: number; height: number },
   box: { width: number; height: number },
   quality = 8,
+  slitCloseRadius = 12,
 ): Promise<SilhouetteTrace | null> {
   if (typeof document === "undefined") return null;
   if (!(viewBox.width > 0 && viewBox.height > 0)) return null;
@@ -69,8 +68,8 @@ export async function traceSilhouette(
     return null;
   }
 
-  // Alpha channel, lightly blurred twice so thresholded contours come out
-  // rounded instead of staircase-blocky.
+  // Alpha channel, blurred twice so thresholded contours come out rounded
+  // instead of staircase-blocky.
   let alpha = new Float32Array(W * H);
   for (let i = 0; i < W * H; i++) alpha[i] = data[i * 4 + 3];
   alpha = blur3(blur3(alpha, W, H), W, H);
@@ -78,21 +77,18 @@ export async function traceSilhouette(
   const bin = new Uint8Array(W * H);
   for (let i = 0; i < W * H; i++) bin[i] = alpha[i] >= ALPHA_THRESHOLD ? 1 : 0;
 
-  // Morphological closing: bridges the transparent slits between the
-  // artwork's overlapping paths — in this artwork they run deep into the
-  // palm, and a comet traveling the raw contour would dive into each slit,
-  // split into pieces, and linger (the path descends and re-ascends
-  // adjacently inside a ~1-unit-wide slit). Closing with radius r fills
-  // slits up to 2r wide permanently; 12 (≈3 viewBox units at quality 8)
-  // bridges these slits while the wide concavities (the thumb/index valley,
-  // enclosed holes) survive.
-  const closed = closeBinary(bin, W, H, 12);
+  // Morphological closing bridges the transparent slits between the
+  // artwork's overlapping paths (radius r permanently fills slits up to 2r
+  // wide) while the wide concavities survive. Callers that need genuine
+  // narrow gaps kept open (e.g. the glass hand's finger gaps) pass a
+  // smaller radius.
+  const closed = closeBinary(bin, W, H, slitCloseRadius);
 
   const loops = traceBoundaryLoops(closed, W, H);
   if (loops.length === 0) return null;
 
-  // viewBox → CSS px (preserveAspectRatio="xMidYMid meet" semantics), so the
-  // path lives in the same pixel space the SVG strokes it with.
+  // viewBox → CSS px (`xMidYMid meet` semantics), so the path lives in the
+  // same pixel space the SVG strokes it with.
   const fit = Math.min(box.width / viewBox.width, box.height / viewBox.height);
   const offsetX =
     (box.width - viewBox.width * fit) / 2 - viewBox.x * fit;
@@ -139,7 +135,7 @@ export async function traceSilhouette(
   return { d, totalLength };
 }
 
-/** In-place 3-tap separable box blur (one full pass). */
+/** 3-tap separable box blur (one full pass). */
 function blur3(
   src: Float32Array<ArrayBufferLike>,
   W: number,
