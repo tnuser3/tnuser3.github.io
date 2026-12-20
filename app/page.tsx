@@ -5,8 +5,8 @@
  *
  * The hand and intro copy fade in together, the hand waves once, then
  * exits upward while the copy glides to center and shrinks to its compact
- * scale; only then does scrolling unlock. The page is a three-screen snap
- * scroller (intro → skills → contact).
+ * scale; only then does scrolling unlock. The page is a four-screen snap
+ * scroller (intro → skills → my work → contact).
  *
  * Clicking the hand skips straight to the exit. `MotionConfig
  * reducedMotion="user"` collapses the motion for reduced-motion visitors.
@@ -18,6 +18,7 @@ import { DitheringBackground } from "@/components/dithering-background";
 import { Screen } from "@/components/screen";
 import { LiquidGlassHand } from "@/components/liquid-glass-hand";
 import { SkillsSection } from "@/components/skills-section";
+import { MyWorkSection } from "@/components/my-work-section";
 import { ContactSection } from "@/components/contact-section";
 import { FADE_INITIAL, fadeUp } from "@/components/motion";
 
@@ -29,13 +30,14 @@ const WAVE_DURATION_S = 2;
  *  interrupted mid-flight. */
 const SHRINK_DURATION_MS = 600;
 
-/** Scroll depths at which the skills and contact screens count as "in
- *  view", as fractions of the screen height: a screen is in view once the
+/** Scroll depths at which the skills, work and contact screens count as
+ *  "in view", as fractions of the screen height: a screen is in view once the
  *  scroller is more than halfway to it and before the user is more than
  *  halfway to the screen after it (so its content fades back out once
  *  they scroll past). */
 const SKILLS_IN_VIEW_FRACTION = 0.5;
-const CONTACT_IN_VIEW_FRACTION = 1.5;
+const WORK_IN_VIEW_FRACTION = 1.5;
+const CONTACT_IN_VIEW_FRACTION = 2.5;
 
 /** ScrollHint — the subtle "scroll" chevron at the bottom of the intro
  *  screen, telling visitors there's another screen below. Fades in when
@@ -85,6 +87,8 @@ export default function Home() {
   // True while the skills screen is at least half visible — drives the
   // icon stagger.
   const [skillsInView, setSkillsInView] = useState(false);
+  // True while the my-work screen is half visible — drives its stagger.
+  const [workInView, setWorkInView] = useState(false);
   // True while the contact screen is at least half visible — drives its
   // stagger.
   const [contactInView, setContactInView] = useState(false);
@@ -117,6 +121,10 @@ export default function Home() {
       setScrolled(depth > 8);
       setSkillsInView(
         depth >= screenHeight * SKILLS_IN_VIEW_FRACTION &&
+          depth < screenHeight * WORK_IN_VIEW_FRACTION,
+      );
+      setWorkInView(
+        depth >= screenHeight * WORK_IN_VIEW_FRACTION &&
           depth < screenHeight * CONTACT_IN_VIEW_FRACTION,
       );
       setContactInView(depth >= screenHeight * CONTACT_IN_VIEW_FRACTION);
@@ -216,6 +224,9 @@ export default function Home() {
 
           {/* Skills screen: slides in from below as the intro slides out. */}
           <SkillsSection inView={skillsInView} />
+
+          {/* My Work screen: the liquid-glass project list. */}
+          <MyWorkSection inView={workInView} />
 
           {/* Contact screen: the final screen of the sequence. */}
           <ContactSection inView={contactInView} />

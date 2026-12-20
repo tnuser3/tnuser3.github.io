@@ -10,6 +10,9 @@
   --radius-panel: 24px;
   --radius-panel-inset: 28px;
   --radius-panel-inner: max(var(--radius-panel) - var(--radius-panel-inset), 0px);
+
+  /* Glass-card rows: children inset 12px derive an 8px concentric radius. */
+  --radius-card: 20px;
 }
 
 @supports (corner-shape: squircle) {
@@ -91,13 +94,44 @@ body {
   opacity: 1;
 }
 
+/* Glass-card: a liquid-glass row of the "My Work" list. */
+.glass-card {
+  border-radius: var(--radius-card);
+  corner-shape: squircle;
+  background-color: rgba(255, 255, 255, 0.04);
+  background-image: linear-gradient(
+    135deg,
+    rgba(255, 255, 255, 0.08) 0%,
+    rgba(255, 255, 255, 0.02) 40%,
+    rgba(255, 255, 255, 0.05) 100%
+  );
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.12),
+    0 8px 24px rgba(0, 0, 0, 0.35);
+  /* Standard form only: Lightning CSS drops it if a -webkit- twin is added. */
+  backdrop-filter: blur(16px) saturate(1.4);
+  transition:
+    border-color 0.3s ease,
+    background-color 0.3s ease,
+    box-shadow 0.3s ease,
+    transform 0.3s ease;
+}
+
+.glass-card:hover {
+  border-color: rgba(255, 255, 255, 0.2);
+  background-color: rgba(255, 255, 255, 0.06);
+  transform: translateY(-2px);
+}
+
 @media (prefers-reduced-motion: reduce) {
   .smooth-compact {
     transition: none;
   }
 
   .text-backdrop,
-  .text-backdrop::before {
+  .text-backdrop::before,
+  .glass-card {
     transition: none;
   }
 }
