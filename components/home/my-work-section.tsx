@@ -4,22 +4,24 @@
  * MyWorkSection — the project-list snap screen: liquid-glass cards with
  * the project's image far left and an action that opens its link. The
  * list itself is exported as `ProjectList`, shared with HomeV2's
- * experience screen.
+ * experience screen. A parallel `ExampleList` renders the examples
+ * section, which HomeV2 places behind a faint "Examples" divider below
+ * the project cards. Both lists share the same `GlassCardRow`.
  */
 
 import { motion } from "framer-motion";
 import { Screen } from "@/components/screen";
 import { fadeUp } from "@/components/motion";
 
-type Project = {
+type CardItem = {
   id: string;
   title: string;
   description: string;
-  image: string;
+  image?: string;
   href: string;
 };
 
-const PROJECTS: Project[] = [
+const PROJECTS: CardItem[] = [
   {
     id: "qyzar",
     title: "Qyzar",
@@ -30,6 +32,89 @@ const PROJECTS: Project[] = [
   },
 ];
 
+// Placeholder examples — replace the title, description, image, and link
+// with a real entry. A missing image renders as a neutral gradient block.
+const EXAMPLES: CardItem[] = [
+  {
+    id: "example-1",
+    title: "Example One",
+    description:
+      "Placeholder example — swap this title, description, image, and link for a real entry.",
+    href: "#",
+  },
+  {
+    id: "example-2",
+    title: "Example Two",
+    description:
+      "Placeholder example — swap this title, description, image, and link for a real entry.",
+    href: "#",
+  },
+];
+
+/** GlassCardRow — one liquid-glass card: an image far left (or a neutral
+ *  gradient block while the item has no image yet), the title and
+ *  description in the middle, and a "Visit" action far right. Shared by
+ *  ProjectList and ExampleList; the row stagger-fades in with `inView`. */
+function GlassCardRow({
+  item,
+  inView,
+  index,
+}: {
+  item: CardItem;
+  inView: boolean;
+  index: number;
+}) {
+  return (
+    <motion.li initial={false} {...fadeUp(inView, 0.5 + index * 0.1)}>
+      <div className="glass-card flex items-center gap-4 p-3">
+        {item.image ? (
+          /* eslint-disable-next-line @next/next/no-img-element */
+          <img
+            src={item.image}
+            alt={item.title}
+            width={56}
+            height={56}
+            loading="lazy"
+            decoding="async"
+            className="h-14 w-14 shrink-0 rounded-lg object-cover [corner-shape:squircle]"
+          />
+        ) : (
+          <div className="h-14 w-14 shrink-0 rounded-lg bg-gradient-to-br from-white/10 to-white/5 [corner-shape:squircle]" />
+        )}
+        <div className="min-w-0 flex-1 text-left">
+          <h3 className="text-sm font-semibold text-white">{item.title}</h3>
+          <p className="mt-0.5 text-xs leading-relaxed text-neutral-400">
+            {item.description}
+          </p>
+        </div>
+        <a
+          href={item.href}
+          target="_blank"
+          rel="noopener noreferrer"
+          className="inline-flex shrink-0 items-center gap-1.5 rounded-full border border-white/15 bg-white/5 px-3.5 py-1.5 text-xs font-medium text-neutral-200 transition-colors hover:border-white/30 hover:bg-white/10 hover:text-white"
+        >
+          Visit
+          <svg
+            width="12"
+            height="12"
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            strokeWidth="2"
+            strokeLinecap="round"
+            strokeLinejoin="round"
+            aria-hidden="true"
+            focusable="false"
+          >
+            <path d="M7 17 17 7" />
+            <path d="M7 7h10v10" />
+          </svg>
+        </a>
+      </div>
+    </motion.li>
+  );
+}
+
 /** ProjectList — the liquid-glass project cards: one row per project,
  *  image far left, an action that opens its link. The cards stagger-fade
  *  in when `inView` flips true (0.5s + 0.1s per row) and fade back out
@@ -39,49 +124,30 @@ export function ProjectList({ inView }: { inView: boolean }) {
   return (
     <ul className="mt-6 flex w-full max-w-2xl flex-col gap-3">
       {PROJECTS.map((project, i) => (
-        <motion.li key={project.id} initial={false} {...fadeUp(inView, 0.5 + i * 0.1)}>
-          <div className="glass-card flex items-center gap-4 p-3">
-            {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img
-              src={project.image}
-              alt={project.title}
-              width={56}
-              height={56}
-              loading="lazy"
-              decoding="async"
-              className="h-14 w-14 shrink-0 rounded-lg object-cover [corner-shape:squircle]"
-            />
-            <div className="min-w-0 flex-1 text-left">
-              <h3 className="text-sm font-semibold text-white">{project.title}</h3>
-              <p className="mt-0.5 text-xs leading-relaxed text-neutral-400">
-                {project.description}
-              </p>
-            </div>
-            <a
-              href={project.href}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="inline-flex shrink-0 items-center gap-1.5 rounded-full border border-white/15 bg-white/5 px-3.5 py-1.5 text-xs font-medium text-neutral-200 transition-colors hover:border-white/30 hover:bg-white/10 hover:text-white"
-            >
-              Visit
-              <svg
-                width="12"
-                height="12"
-                viewBox="0 0 24 24"
-                fill="none"
-                stroke="currentColor"
-                strokeWidth="2"
-                strokeLinecap="round"
-                strokeLinejoin="round"
-                aria-hidden="true"
-                focusable="false"
-              >
-                <path d="M7 17 17 7" />
-                <path d="M7 7h10v10" />
-              </svg>
-            </a>
-          </div>
-        </motion.li>
+        <GlassCardRow
+          key={project.id}
+          item={project}
+          inView={inView}
+          index={i}
+        />
+      ))}
+    </ul>
+  );
+}
+
+/** ExampleList — mirrors ProjectList for the examples section, placed by
+ *  HomeV2 below the faint "Examples" divider. Same glass-card layout and
+ *  fade-up stagger as the project cards. */
+export function ExampleList({ inView }: { inView: boolean }) {
+  return (
+    <ul className="mt-6 flex w-full max-w-2xl flex-col gap-3">
+      {EXAMPLES.map((example, i) => (
+        <GlassCardRow
+          key={example.id}
+          item={example}
+          inView={inView}
+          index={i}
+        />
       ))}
     </ul>
   );

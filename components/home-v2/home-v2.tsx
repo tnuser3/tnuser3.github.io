@@ -24,7 +24,7 @@ import { useEffect, useRef, useState } from "react";
 import { AnimatePresence, motion } from "framer-motion";
 import { createPlasmaHero } from "@/components/home-v2/plasma-hero-engine";
 import { FADE_INITIAL, fadeUp } from "@/components/motion";
-import { ProjectList } from "@/components/home/my-work-section";
+import { ExampleList, ProjectList } from "@/components/home/my-work-section";
 import { SKILLS } from "@/components/home/skills-section";
 
 /** Scroll depth at which the Experience screen counts as "in view", as a
@@ -250,6 +250,16 @@ export function HomeV2() {
               left-aligned under the copy; the list carries its own fade-up
               stagger, driven by the same in-view flag as the icons. */}
           <ProjectList inView={experienceInView} />
+          {/* Faint divider between the project cards and the examples list:
+              hairline — "Examples" — hairline, matching the cards' width. */}
+          <div className="mt-8 flex w-full max-w-2xl items-center gap-3">
+            <span className="h-px flex-1 bg-white/10" />
+            <span className="text-xs font-medium uppercase tracking-widest text-neutral-500">
+              Examples
+            </span>
+            <span className="h-px flex-1 bg-white/10" />
+          </div>
+          <ExampleList inView={experienceInView} />
         </div>
       </section>
     </main>
