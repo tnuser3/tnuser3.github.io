@@ -22,10 +22,10 @@
 
 import { useEffect, useRef, useState } from "react";
 import { AnimatePresence, motion } from "framer-motion";
-import { createPlasmaHero } from "@/components/plasma-hero-engine";
+import { createPlasmaHero } from "@/components/home-v2/plasma-hero-engine";
 import { FADE_INITIAL, fadeUp } from "@/components/motion";
-import { ProjectList } from "@/components/my-work-section";
-import { SKILLS } from "@/components/skills-section";
+import { ProjectList } from "@/components/home/my-work-section";
+import { SKILLS } from "@/components/home/skills-section";
 
 /** Scroll depth at which the Experience screen counts as "in view", as a
  *  fraction of the screen height: the scroller is more than halfway to it.

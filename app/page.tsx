@@ -14,12 +14,12 @@
 
 import { useEffect, useRef, useState } from "react";
 import { AnimatePresence, MotionConfig, motion } from "framer-motion";
-import { DitheringBackground } from "@/components/dithering-background";
+import { DitheringBackground } from "@/components/home/dithering-background";
 import { Screen } from "@/components/screen";
-import { LiquidGlassHand } from "@/components/liquid-glass-hand";
-import { SkillsSection } from "@/components/skills-section";
-import { MyWorkSection } from "@/components/my-work-section";
-import { ContactSection } from "@/components/contact-section";
+import { LiquidGlassHand } from "@/components/home/liquid-glass-hand";
+import { SkillsSection } from "@/components/home/skills-section";
+import { MyWorkSection } from "@/components/home/my-work-section";
+import { ContactSection } from "@/components/home/contact-section";
 import { FADE_INITIAL, fadeUp } from "@/components/motion";
 
 /** Duration of the single wave cycle, in seconds. */

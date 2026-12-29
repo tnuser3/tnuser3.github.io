@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { HomeV2 } from "@/components/home-v2";
+import { HomeV2 } from "@/components/home-v2/home-v2";
 
 export const metadata: Metadata = {
   title: "Home V2 — new home page test",

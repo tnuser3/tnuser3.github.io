@@ -53,7 +53,7 @@ import {
   normalizeModel,
   pageMatchBackdrop,
   playFirstAnimation,
-} from "@/components/three-shared";
+} from "@/components/home-v2/three-shared";
 
 /* ═════════════════════════════════════════════════════════════════════════
    CONFIG — EDIT THESE

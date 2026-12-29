@@ -12,7 +12,7 @@ The home-v2 hero cycles through the models listed in `manifest.json`. Add `.glb`
 ```
 
 The list is fetched at runtime from `/models/manifest.json` (see
-`MANIFEST_URL` in `website/components/plasma-hero-engine.ts`) — adding or
+`MANIFEST_URL` in `website/components/home-v2/plasma-hero-engine.ts`) — adding or
 removing models needs no code changes.
 
 - Clicking / tapping the hero canvas wipes to the next model with a scan grid;
