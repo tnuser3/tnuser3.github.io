@@ -23,10 +23,10 @@ const bebas = Bebas_Neue({
 });
 
 /** The Ironclad mini-site's home route — the wordmark links here too. */
-export const HOME_HREF = "/examples/ironclad_SF";
+export const HOME_HREF = "/examples/ironclad";
 
 /** CTA target — lives under the ironclad example scope. */
-export const QUOTE_REQUEST_HREF = "/examples/ironclad_SF/contact";
+export const QUOTE_REQUEST_HREF = "/examples/ironclad/contact";
 
 const NAV_LINKS = [
   { label: "Home", href: HOME_HREF },

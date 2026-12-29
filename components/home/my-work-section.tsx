@@ -4,9 +4,9 @@
  * MyWorkSection — the project-list snap screen: liquid-glass cards with
  * the project's image far left and an action that opens its link. The
  * list itself is exported as `ProjectList`, shared with HomeV2's
- * experience screen. A parallel `ExampleList` renders the examples
- * section, which HomeV2 places behind a faint "Examples" divider below
- * the project cards. Both lists share the same `GlassCardRow`.
+ * experience screen. A parallel `ExampleList` renders the example sites
+ * (currently the Ironclad demo), which HomeV2 places directly below the
+ * project cards. Both lists share the same `GlassCardRow`.
  */
 
 import { motion } from "framer-motion";
@@ -32,22 +32,19 @@ const PROJECTS: CardItem[] = [
   },
 ];
 
-// Placeholder examples — replace the title, description, image, and link
-// with a real entry. A missing image renders as a neutral gradient block.
+// The example sites, rendered by HomeV2 below the project cards. The
+// Ironclad entry points at the in-repo example (/examples/ironclad) and
+// uses the site's brand mark (the nav bar's chest-armor icon, recolored
+// orange — see public/examples/ironclad/chest-armor-orange.svg) as the
+// thumbnail.
 const EXAMPLES: CardItem[] = [
   {
-    id: "example-1",
-    title: "Example One",
+    id: "ironclad",
+    title: "Ironclad",
     description:
-      "Placeholder example — swap this title, description, image, and link for a real entry.",
-    href: "#",
-  },
-  {
-    id: "example-2",
-    title: "Example Two",
-    description:
-      "Placeholder example — swap this title, description, image, and link for a real entry.",
-    href: "#",
+      "Single-page site for a fictional steel fabricator — snap-scrolling screens, looping video backgrounds, and a project gallery with a lightbox.",
+    image: "/examples/ironclad/chest-armor-orange.svg",
+    href: "/examples/ironclad",
   },
 ];
 
@@ -135,8 +132,8 @@ export function ProjectList({ inView }: { inView: boolean }) {
   );
 }
 
-/** ExampleList — mirrors ProjectList for the examples section, placed by
- *  HomeV2 below the faint "Examples" divider. Same glass-card layout and
+/** ExampleList — mirrors ProjectList for the example sites, placed by
+ *  HomeV2 directly below the project cards. Same glass-card layout and
  *  fade-up stagger as the project cards. */
 export function ExampleList({ inView }: { inView: boolean }) {
   return (
