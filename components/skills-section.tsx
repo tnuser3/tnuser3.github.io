@@ -4,14 +4,15 @@
  * SkillsSection — the second snap screen: the skills grid. The icons
  * stagger-fade in when the screen scrolls into view (`inView`) and fade
  * back out when the user scrolls away. Icons are served as 48px SVGs
- * by skillicons.dev, in display order.
+ * by skillicons.dev, in display order. The list is exported: HomeV2's
+ * Experience screen renders the same icons.
  */
 
 import { motion } from "framer-motion";
 import { Screen } from "@/components/screen";
 import { fadeUp } from "@/components/motion";
 
-const SKILLS: { id: string; label: string }[] = [
+export const SKILLS: { id: string; label: string }[] = [
   { id: "nodejs", label: "Node.js" },
   { id: "php", label: "PHP" },
   { id: "dotnet", label: ".NET" },

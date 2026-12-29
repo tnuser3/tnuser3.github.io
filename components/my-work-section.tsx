@@ -2,7 +2,9 @@
 
 /**
  * MyWorkSection — the project-list snap screen: liquid-glass cards with
- * the project's image far left and an action that opens its link.
+ * the project's image far left and an action that opens its link. The
+ * list itself is exported as `ProjectList`, shared with HomeV2's
+ * experience screen.
  */
 
 import { motion } from "framer-motion";
@@ -22,11 +24,68 @@ const PROJECTS: Project[] = [
     id: "qyzar",
     title: "Qyzar",
     description:
-      "Large-scale marketplace — full frontend and backend built with Next.js, Express, WebSockets, and PostgreSQL.",
+      "Large-scale marketplace — full frontend and backend built with Next.js, Express, WebSockets, and PostgreSQL. At its peak making $10k+ in monthly revenue, Qyzar was a full-stack project I built and ran for over 3 years.",
     image: "/qyzar.png",
     href: "https://qyzar.us",
   },
 ];
+
+/** ProjectList — the liquid-glass project cards: one row per project,
+ *  image far left, an action that opens its link. The cards stagger-fade
+ *  in when `inView` flips true (0.5s + 0.1s per row) and fade back out
+ *  when it flips false. Shared by the my-work snap screen and HomeV2's
+ *  experience screen. */
+export function ProjectList({ inView }: { inView: boolean }) {
+  return (
+    <ul className="mt-6 flex w-full max-w-2xl flex-col gap-3">
+      {PROJECTS.map((project, i) => (
+        <motion.li key={project.id} initial={false} {...fadeUp(inView, 0.5 + i * 0.1)}>
+          <div className="glass-card flex items-center gap-4 p-3">
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img
+              src={project.image}
+              alt={project.title}
+              width={56}
+              height={56}
+              loading="lazy"
+              decoding="async"
+              className="h-14 w-14 shrink-0 rounded-lg object-cover [corner-shape:squircle]"
+            />
+            <div className="min-w-0 flex-1 text-left">
+              <h3 className="text-sm font-semibold text-white">{project.title}</h3>
+              <p className="mt-0.5 text-xs leading-relaxed text-neutral-400">
+                {project.description}
+              </p>
+            </div>
+            <a
+              href={project.href}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="inline-flex shrink-0 items-center gap-1.5 rounded-full border border-white/15 bg-white/5 px-3.5 py-1.5 text-xs font-medium text-neutral-200 transition-colors hover:border-white/30 hover:bg-white/10 hover:text-white"
+            >
+              Visit
+              <svg
+                width="12"
+                height="12"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                strokeWidth="2"
+                strokeLinecap="round"
+                strokeLinejoin="round"
+                aria-hidden="true"
+                focusable="false"
+              >
+                <path d="M7 17 17 7" />
+                <path d="M7 7h10v10" />
+              </svg>
+            </a>
+          </div>
+        </motion.li>
+      ))}
+    </ul>
+  );
+}
 
 export function MyWorkSection({ inView }: { inView: boolean }) {
   return (
@@ -38,53 +97,7 @@ export function MyWorkSection({ inView }: { inView: boolean }) {
           backend infrastructure up through the interface.
         </p>
       </div>
-      <ul className="mt-6 flex w-full max-w-2xl flex-col gap-3">
-        {PROJECTS.map((project, i) => (
-          <motion.li key={project.id} initial={false} {...fadeUp(inView, 0.5 + i * 0.1)}>
-            <div className="glass-card flex items-center gap-4 p-3">
-              {/* eslint-disable-next-line @next/next/no-img-element */}
-              <img
-                src={project.image}
-                alt={project.title}
-                width={56}
-                height={56}
-                loading="lazy"
-                decoding="async"
-                className="h-14 w-14 shrink-0 rounded-lg object-cover [corner-shape:squircle]"
-              />
-              <div className="min-w-0 flex-1 text-left">
-                <h3 className="text-sm font-semibold text-white">{project.title}</h3>
-                <p className="mt-0.5 text-xs leading-relaxed text-neutral-400">
-                  {project.description}
-                </p>
-              </div>
-              <a
-                href={project.href}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="inline-flex shrink-0 items-center gap-1.5 rounded-full border border-white/15 bg-white/5 px-3.5 py-1.5 text-xs font-medium text-neutral-200 transition-colors hover:border-white/30 hover:bg-white/10 hover:text-white"
-              >
-                Visit
-                <svg
-                  width="12"
-                  height="12"
-                  viewBox="0 0 24 24"
-                  fill="none"
-                  stroke="currentColor"
-                  strokeWidth="2"
-                  strokeLinecap="round"
-                  strokeLinejoin="round"
-                  aria-hidden="true"
-                  focusable="false"
-                >
-                  <path d="M7 17 17 7" />
-                  <path d="M7 7h10v10" />
-                </svg>
-              </a>
-            </div>
-          </motion.li>
-        ))}
-      </ul>
+      <ProjectList inView={inView} />
     </Screen>
   );
 }

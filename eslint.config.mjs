@@ -12,6 +12,9 @@ const eslintConfig = defineConfig([
     "out/**",
     "build/**",
     "next-env.d.ts",
+    // Static assets are not lintable source (e.g. the vendored minified
+    // Draco / Basis decoder wasm wrappers under public/decoders/):
+    "public/**",
   ]),
 ]);
 
