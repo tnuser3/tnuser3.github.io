@@ -5,18 +5,14 @@
  * / tapping the canvas swaps to the next model from
  * `/models/manifest.json`.
  *
- * The swap plays as a scan-wipe: a horizontal scan grid sweeps bottom → top
+ * The swap plays as a scan-wipe: a horizontal cut sweeps bottom → top
  * through the model — the displayed model is clipped away above the plane
  * while the next one materializes below it, via three.js native world-space
- * clipping planes (the only thing touching the models). The grid is the
- * hero's own look: a cyan wireframe square grid, 16 × 16 subdivisions,
- * additive so it reads as a scanning device rather than a glow — its lines
- * fade out radially so no border ever shows (a hard-edged sheet reads as a
- * window, not a scan), and it fades in below the model and out above it
- * instead of popping on or off. Sweeps are smootherstep-eased and only
- * ever seen moving up; clicks mid-switch fast-forward the running wipe and
- * queue, so every click still advances exactly one model. Reduced-motion
- * visitors keep the old instant swap.
+ * clipping planes (the only thing touching the models). No scan-plane
+ * visual is drawn — the swap reads through the models themselves. Sweeps
+ * are smootherstep-eased and only ever seen moving up; clicks mid-switch
+ * fast-forward the running wipe and queue, so every click still advances
+ * exactly one model. Reduced-motion visitors keep the old instant swap.
  *
  * Loading strategy: the first manifest model renders as soon as it arrives
  * (the hero must not wait for the whole list), then the remaining models
@@ -73,15 +69,6 @@ const EXPOSURE = 1.1; // ACES exposure — also feeds the page-matched backdrop
 // ── Scan transition (the click-driven swap) ────────────────────────────────
 const SCAN_TRANSITION_MS = 1200; // wipe duration (smootherstep-eased, C² smooth)
 const SCAN_OVERSHOOT = 0.06; // plane travel distance past the model (× height)
-// The grid fades in/out over SCAN_FADE_MS at the ends of a wipe. The eased
-// sweep spends ≈230 ms in each overshoot zone (past the model's bottom/top),
-// so the fade never overlaps the cut: full grid opacity while scanning.
-const SCAN_FADE_MS = 150;
-const SCAN_COLOR = 0x35e0ff; // the scan grid's color — scanner cyan
-const GRID_DIVISIONS = 16; // wireframe grid subdivisions per side
-const SCAN_OPACITY = 0.4; // the grid's base line opacity (scaled by the wipe fades)
-const GRID_FADE_START = 0.55; // radial line fade-out begins, × half-size from center
-const GRID_FADE_END = 0.95; // lines fully gone — before the square border (1.0)
 const SCAN_FAST_FORWARD = 6; // click during a wipe fast-forwards it (no teleport)
 
 const REDUCED_MOTION =
@@ -174,53 +161,6 @@ export function createPlasmaHero(
 
   const gltfLoader = getModelLoader(renderer);
   const composer = createComposer(renderer, scene, camera);
-
-  /* ── the scan grid (the sweeping scanner visual) ──────────────────────── */
-
-  // A square wireframe grid — GRID_DIVISIONS cells per side, no diagonals —
-  // that reads as a scanning device sweeping through the model. Additive
-  // blending so the lines brighten over the scene instead of occluding it;
-  // depth writes off so
-  // the grid never fights the model's depth. Sized once to the worst-case
-  // rotation sweep of a normalized model (largest dimension TARGET_HEIGHT →
-  // XZ sweep radius up to TARGET_HEIGHT·√2 / 2, cubic-bounds models) with
-  // the demo's small margin — comfortably covers every manifest model.
-  // Added to the scene, not the turntable: the models rotate together under
-  // a static grid, so the cut line stays horizontal.
-  //
-  // A hard rectangular border reads as a window frame, so the lines fade
-  // out radially: each vertex's color is scaled by a C² falloff — the
-  // sweep's own smootherstep — full-strength around the model and black —
-  // invisible under additive blending — before the border. GridHelper is
-  // already vertex-colored, so this is a plain attribute edit, no shader.
-  const scanSize = 2 * (((TARGET_HEIGHT * Math.SQRT2) / 2) * 1.08 + 0.05);
-  const scanGrid = new THREE.GridHelper(scanSize, GRID_DIVISIONS, SCAN_COLOR, SCAN_COLOR);
-  const scanGridMaterial = scanGrid.material;
-  scanGridMaterial.transparent = true;
-  scanGridMaterial.opacity = SCAN_OPACITY;
-  scanGridMaterial.blending = THREE.AdditiveBlending;
-  scanGridMaterial.depthWrite = false;
-  const scanHalfSize = scanSize / 2;
-  const scanPositions = scanGrid.geometry.getAttribute("position");
-  const scanColors = scanGrid.geometry.getAttribute("color");
-  for (let i = 0; i < scanPositions.count; i++) {
-    const radius = Math.hypot(scanPositions.getX(i), scanPositions.getZ(i)) / scanHalfSize;
-    const fadeT = THREE.MathUtils.clamp(
-      (radius - GRID_FADE_START) / (GRID_FADE_END - GRID_FADE_START),
-      0,
-      1,
-    );
-    const fade = 1 - smootherstep(fadeT);
-    scanColors.setXYZ(
-      i,
-      scanColors.getX(i) * fade,
-      scanColors.getY(i) * fade,
-      scanColors.getZ(i) * fade,
-    );
-  }
-  scanColors.needsUpdate = true; // edited before the first render, but cheap insurance
-  scanGrid.visible = false; // the grid only shows during a wipe, faded in/out
-  scene.add(scanGrid);
 
   /* ── container-driven sizing ──────────────────────────────────────────── */
 
@@ -327,11 +267,10 @@ export function createPlasmaHero(
   const Y_START = -(0.5 + SCAN_OVERSHOOT) * TARGET_HEIGHT; // parked fully below
   const Y_END = (0.5 + SCAN_OVERSHOOT) * TARGET_HEIGHT; // top-out above
 
-  // idle: a model is displayed, the grid hidden and parked below. The hero
-  // has no dwell phase — it only ever switches on click.
-  // wipe: the grid rises Y_START → Y_END (the only phase in which it is
-  // visible); the displayed model is clipped away above it while the
-  // revealed model materializes below it.
+  // idle: a model is displayed. The hero has no dwell phase — it only ever
+  // switches on click.
+  // wipe: the cut plane rises Y_START → Y_END; the displayed model is
+  // clipped away above it while the revealed model materializes below it.
   let phase: "idle" | "wipe" = "idle";
   /** Manifest index currently displayed (-1 until the first one shows). */
   let shownIndex = -1;
@@ -344,7 +283,7 @@ export function createPlasmaHero(
   let wipeSpeed = 1; // clicks during a wipe fast-forward it (no teleport)
   /** Clicks that landed mid-switch; each still owes one model advance. */
   let pendingAdvances = 0;
-  let planeY = Y_START; // world-space height of the scan grid
+  let planeY = Y_START; // world-space height of the cut plane
 
   // True while a user-facing load is in flight: the initial model, or a
   // click-driven on-demand swap. Background prefetches never touch it, so
@@ -386,9 +325,9 @@ export function createPlasmaHero(
     }
   }
 
-  /** The wipe topped out: the revealed model takes over, the grid re-parks
-   *  below while hidden — no downward motion is ever shown — and any
-   *  queued advance chains on as the next wipe. */
+  /** The wipe topped out: the revealed model takes over, the plane re-parks
+   *  below — no downward motion is ever shown — and any queued advance
+   *  chains on as the next wipe. */
   function finishWipe(): void {
     shownIndex = revealIndex;
     revealIndex = -1;
@@ -513,22 +452,16 @@ export function createPlasmaHero(
     // Advance the scan state machine: the sweep eases in AND out
     // (smootherstep — velocity and acceleration are zero at both ends), so
     // the visible motion is smooth everywhere. finishWipe() re-parks the
-    // plane while it is hidden, so no downward motion is ever shown. The
-    // grid's fade rides the same clock, shaped with the same smootherstep —
-    // fast-forwarded wipes compress the fades with the sweep.
-    let scanFade = 0; // the grid's opacity scale — nonzero only mid-wipe
+    // plane while it is hidden, so no downward motion is ever shown.
     if (phase === "wipe") {
       wipeClock += dt * 1000 * wipeSpeed; // clicks fast-forward the sweep
       const t = Math.min(wipeClock / SCAN_TRANSITION_MS, 1);
       planeY = THREE.MathUtils.lerp(Y_START, Y_END, smootherstep(t));
-      const fadeIn = THREE.MathUtils.clamp(wipeClock / SCAN_FADE_MS, 0, 1);
-      const fadeOut = THREE.MathUtils.clamp((SCAN_TRANSITION_MS - wipeClock) / SCAN_FADE_MS, 0, 1);
-      scanFade = smootherstep(Math.min(fadeIn, fadeOut));
       if (t >= 1) finishWipe();
     }
 
     // Roles & visibility, every frame: during a wipe the displayed model
-    // sits ABOVE the scan plane (clipped away from the bottom up) while the
+    // sits ABOVE the cut plane (clipped away from the bottom up) while the
     // revealed model materializes BELOW it; otherwise only the displayed
     // model is visible. The clipping planes only track the plane while it
     // is wiping — otherwise they park at Y_START, keeping the displayed
@@ -553,13 +486,6 @@ export function createPlasmaHero(
             ? planeY < Y_END - 1e-4 // fully clipped once the sweep tops out
             : true;
     }
-
-    // The scan grid rides the wipe: faded in below the model, full opacity
-    // through the cut, faded out above it — never a pop on or off. Skipping
-    // the draw entirely once faded keeps the transparent quad free.
-    scanGrid.visible = scanFade > 0;
-    scanGrid.position.y = planeY;
-    scanGridMaterial.opacity = SCAN_OPACITY * scanFade;
 
     // Keep every loaded model's animation running, visible or not —
     // swapping in mid-clip looks alive rather than frozen.
