@@ -149,9 +149,14 @@ export function IroncladWork() {
   return (
     <section
       ref={sectionRef}
-      className="no-scrollbar relative flex h-dvh snap-start flex-col overflow-y-auto bg-[#141414]"
+      className="no-scrollbar relative flex h-dvh snap-start flex-col overflow-y-auto bg-[#141414] pt-20"
     >
-      <div className="relative m-auto w-full px-6 py-16">
+      {/* `pt-20` on the section (not the centered child) is the fixed nav's
+          height: if the content ever top-aligns (overflowing the screen on
+          short viewports), the heading still starts below the opaque nav.
+          The child keeps only a bottom pad, so the whole screen stays within
+          one viewport — 80 (nav) + content + 40 (bottom) < viewport height. */}
+      <div className="relative m-auto w-full px-6 pb-10">
         <div className={`${bebas.className} max-w-5xl`}>
           <h2 className="text-6xl leading-[0.95] tracking-[0.02em] text-white md:text-7xl">
             Our Work

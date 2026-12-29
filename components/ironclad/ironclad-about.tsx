@@ -176,9 +176,12 @@ export function IroncladAbout() {
     <section
       ref={sectionRef}
       id="about"
-      className="no-scrollbar relative flex h-dvh snap-start flex-col overflow-y-auto bg-[#141414]"
+      className="no-scrollbar relative flex h-dvh snap-start flex-col overflow-y-auto bg-[#141414] pt-20"
     >
-      <div className="relative m-auto w-full px-6 py-16">
+      {/* `pt-20` on the section (not the centered child) is the fixed nav's
+          height: when this section's content overflows and top-aligns, the
+          heading still starts below the opaque nav bar instead of under it. */}
+      <div className="relative m-auto w-full px-6 pb-16">
         <div className={`${bebas.className} max-w-5xl`}>
           <h2 className="text-6xl leading-[0.95] tracking-[0.02em] text-white md:text-7xl">
             About Us
