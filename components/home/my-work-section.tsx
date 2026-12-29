@@ -1,16 +1,14 @@
 "use client";
 
 /**
- * MyWorkSection — the project-list snap screen: liquid-glass cards with
- * the project's image far left and an action that opens its link. The
- * list itself is exported as `ProjectList`, shared with HomeV2's
- * experience screen. A parallel `ExampleList` renders the example sites
- * (currently the Ironclad demo), which HomeV2 places directly below the
- * project cards. Both lists share the same `GlassCardRow`.
+ * The work card lists: `ProjectList` — liquid-glass cards with the
+ * project's image far left and an action that opens its link — and a
+ * parallel `ExampleList` for the example sites (currently the Ironclad
+ * demo), which HomeV2 places directly below the project cards. Both
+ * lists share the same `GlassCardRow`.
  */
 
 import { motion } from "framer-motion";
-import { Screen } from "@/components/screen";
 import { fadeUp } from "@/components/motion";
 
 type CardItem = {
@@ -115,8 +113,7 @@ function GlassCardRow({
 /** ProjectList — the liquid-glass project cards: one row per project,
  *  image far left, an action that opens its link. The cards stagger-fade
  *  in when `inView` flips true (0.5s + 0.1s per row) and fade back out
- *  when it flips false. Shared by the my-work snap screen and HomeV2's
- *  experience screen. */
+ *  when it flips false. Rendered by HomeV2's Experience screen. */
 export function ProjectList({ inView }: { inView: boolean }) {
   return (
     <ul className="mt-6 flex w-full max-w-2xl flex-col gap-3">
@@ -147,20 +144,5 @@ export function ExampleList({ inView }: { inView: boolean }) {
         />
       ))}
     </ul>
-  );
-}
-
-export function MyWorkSection({ inView }: { inView: boolean }) {
-  return (
-    <Screen>
-      <div className="text-backdrop text-backdrop-on flex flex-col items-center">
-        <h2 className="text-2xl font-semibold text-white">My Work</h2>
-        <p className="mt-2 max-w-xl text-sm leading-relaxed text-neutral-400">
-          A selection of projects I&apos;ve built end to end — from the
-          backend infrastructure up through the interface.
-        </p>
-      </div>
-      <ProjectList inView={inView} />
-    </Screen>
   );
 }

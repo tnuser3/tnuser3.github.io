@@ -1,6 +1,7 @@
 # Put your models here
 
-The home-v2 hero cycles through the models listed in `manifest.json`. Add `.glb` /
+The home page's hero (see `website/components/home-v2`) cycles through the
+models listed in `manifest.json`. Add `.glb` /
 `.gltf` files to this folder, then add one line per model to
 `website/public/models/manifest.json`:
 

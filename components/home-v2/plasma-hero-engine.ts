@@ -1,5 +1,5 @@
 /**
- * PlasmaHeroEngine — the hero visual of the home-v2 test page: a slow
+ * PlasmaHeroEngine — the home page's hero visual: a slow
  * turntable of GLB models, rendered with the shared post-processing chain
  * (see three-shared.ts) so HDR-emissive models glow when enabled. Clicking
  * / tapping the canvas swaps to the next model from

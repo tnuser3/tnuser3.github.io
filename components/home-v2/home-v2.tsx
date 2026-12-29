@@ -1,23 +1,22 @@
 "use client";
 
 /**
- * HomeV2 — test page for the new home page, served at `/home-v2`.
+ * HomeV2 — the home page.
  *
- * The live home page (app/page.tsx) is untouched; this page is the
- * iteration ground for its successor. The hero is a two-column layout —
- * copy on the left, a click-to-cycle 3D model viewer on the right (see
- * plasma-hero-engine.ts) — stacked on narrow viewports, over the page's
- * plain dark background. A minimal spinner marks user-facing model loads
- * (initial + click-driven swaps). A masked hint — "Click the viewer ›" —
- * slides out from behind the heading and slides back on the first viewer
- * click. The Experience screen follows, its heading and description pinned
- * to the top left with the skills icons — the same skillicons.dev set as
- * the live page's Skills screen — inline after the heading: they slide out
- * from behind the title, which masks them, once the screen scrolls into
- * view and slide back behind it on the way out. The live page's My Work
- * cards sit below the copy, fading up with the same in-view flag. New
- * screens slot in as sections inside the snap scroller, exactly as on
- * the live page.
+ * The hero is a two-column layout — copy on the left, a click-to-cycle
+ * 3D model viewer on the right (see plasma-hero-engine.ts) — stacked on
+ * narrow viewports, over the page's plain dark background. A minimal
+ * spinner marks user-facing model loads (initial + click-driven swaps).
+ * A masked hint — "Click the viewer ›" — slides out from behind the
+ * heading and slides back on the first viewer click. The Experience
+ * screen follows, its heading and description pinned to the top left
+ * with the skills icons inline after the heading: they slide out from
+ * behind the title, which masks them, once the screen scrolls into view
+ * and slide back behind it on the way out. The My Work cards sit below
+ * the copy, fading up with the same in-view flag. A final Contact
+ * screen — heading, email and GitHub links revealed with the shared
+ * fade-up preset — closes the sequence. New screens slot in as sections
+ * inside the snap scroller.
  */
 
 import { useEffect, useRef, useState } from "react";
@@ -27,10 +26,14 @@ import { FADE_INITIAL, fadeUp } from "@/components/motion";
 import { ExampleList, ProjectList } from "@/components/home/my-work-section";
 import { SKILLS } from "@/components/home/skills-section";
 
-/** Scroll depth at which the Experience screen counts as "in view", as a
- *  fraction of the screen height: the scroller is more than halfway to it.
- *  With only two screens there is no screen after it, so no upper bound. */
+/** Scroll depths at which the Experience and Contact screens count as
+ *  "in view", as fractions of the screen height: a screen is in view once
+ *  the scroller is more than halfway to it and before the user is more
+ *  than halfway to the screen after it (so its content fades back out
+ *  once they scroll past). Contact is the final screen, so it has no
+ *  upper bound. */
 const EXPERIENCE_IN_VIEW_FRACTION = 0.5;
+const CONTACT_IN_VIEW_FRACTION = 1.5;
 
 export function HomeV2() {
   const modelRef = useRef<HTMLDivElement>(null);
@@ -44,6 +47,9 @@ export function HomeV2() {
   // True while the Experience screen is at least half scrolled into view —
   // drives the skills icons' masked slide out from behind its title.
   const [experienceInView, setExperienceInView] = useState(false);
+  // True while the Contact screen is at least half scrolled into view —
+  // drives its copy and links' fade-up.
+  const [contactInView, setContactInView] = useState(false);
   const scrollerRef = useRef<HTMLElement>(null);
 
   // Mount the plasma viewer into the hero's right column; the engine owns
@@ -58,8 +64,7 @@ export function HomeV2() {
     return () => engine.dispose();
   }, []);
 
-  // Track the snap scroller's scroll depth to drive the Experience screen's
-  // masked icon reveal (same pattern as the live page's screen thresholds).
+  // Track the snap scroller's scroll depth to drive the screens' reveals.
   // While the hero owns the view, scrollTop stays 0, so attaching the
   // listener on mount is harmless.
   useEffect(() => {
@@ -69,8 +74,10 @@ export function HomeV2() {
       const depth = el.scrollTop;
       const screenHeight = window.innerHeight;
       setExperienceInView(
-        depth >= screenHeight * EXPERIENCE_IN_VIEW_FRACTION,
+        depth >= screenHeight * EXPERIENCE_IN_VIEW_FRACTION &&
+          depth < screenHeight * CONTACT_IN_VIEW_FRACTION,
       );
+      setContactInView(depth >= screenHeight * CONTACT_IN_VIEW_FRACTION);
     };
     el.addEventListener("scroll", onScroll, { passive: true });
     onScroll();
@@ -78,10 +85,9 @@ export function HomeV2() {
   }, []);
 
   return (
-    // Same snap-scroller shell as the live page: full-viewport screens
-    // snap-start aligned, scrollbar hidden. `tabIndex` keeps the container
-    // keyboard-scrollable once more screens arrive. The body supplies the
-    // #0a0a0a background.
+    // Snap-scroller shell: full-viewport screens snap-start aligned,
+    // scrollbar hidden. `tabIndex` keeps the container keyboard-scrollable
+    // once more screens arrive. The body supplies the #0a0a0a background.
     <main
       ref={scrollerRef}
       tabIndex={0}
@@ -158,9 +164,9 @@ export function HomeV2() {
           {/* Right column: the plasma model. The engine appends a canvas
               that fills this box; sizing is container-driven. While a
               user-facing load is in flight, a minimal spinner + label
-              overlays it — styled after the live page's scroll hint and
-              revealed with the shared fade-up preset. `pointer-events-none`
-              keeps clicks on the model working during a load. */}
+              overlays it, revealed with the shared fade-up preset.
+              `pointer-events-none` keeps clicks on the model working
+              during a load. */}
           <div className="flex justify-center">
             <div
               ref={modelRef}
@@ -246,9 +252,9 @@ export function HomeV2() {
             hands-on experience, continuous learning, and trial and error.
             Proven across multiple projects, platforms, and businesses.
           </p>
-          {/* The work cards, shared with the live page's My Work screen:
-              left-aligned under the copy; the list carries its own fade-up
-              stagger, driven by the same in-view flag as the icons. */}
+          {/* The work cards: left-aligned under the copy; the list carries
+              its own fade-up stagger, driven by the same in-view flag as
+              the icons. */}
           <ProjectList inView={experienceInView} />
           {/* Faint divider between the project cards and the examples list:
               hairline — "Examples" — hairline, matching the cards' width. */}
@@ -260,6 +266,41 @@ export function HomeV2() {
             <span className="h-px flex-1 bg-white/10" />
           </div>
           <ExampleList inView={experienceInView} />
+        </div>
+      </section>
+
+      {/* Contact screen: the final screen — heading, email and GitHub,
+          staggered fade-ups driven by contactInView (the shared preset).
+          Centered. */}
+      <section className="relative flex h-dvh snap-start flex-col overflow-y-auto">
+        <div className="m-auto flex flex-col items-center px-6 py-10 text-center">
+          <motion.h2
+            initial={false}
+            {...fadeUp(contactInView, 0.4)}
+            className="text-3xl font-semibold text-white sm:text-4xl"
+          >
+            Contact
+          </motion.h2>
+          <motion.div
+            initial={false}
+            {...fadeUp(contactInView, 0.45)}
+            className="mt-4 flex flex-col items-center gap-2 sm:flex-row sm:gap-6"
+          >
+            <a
+              href="mailto:kmantnuser@gmail.com"
+              className="text-sm text-neutral-300 underline decoration-neutral-600 underline-offset-4 transition-colors hover:text-white hover:decoration-neutral-400"
+            >
+              kmantnuser@gmail.com
+            </a>
+            <a
+              href="https://github.com/tnuser3"
+              target="_blank"
+              rel="noopener noreferrer"
+              className="text-sm text-neutral-300 underline decoration-neutral-600 underline-offset-4 transition-colors hover:text-white hover:decoration-neutral-400"
+            >
+              github.com/tnuser3
+            </a>
+          </motion.div>
         </div>
       </section>
     </main>
