@@ -193,7 +193,7 @@ export function HomeV2() {
                 </AnimatePresence>
               </span>
             </div>
-            <p className="mx-auto mt-4 max-w-xl text-lg text-neutral-400 md:mx-0">
+            <p className="mx-auto mt-3 max-w-xl text-lg text-neutral-400 md:mx-0">
               I&apos;m a part-time full-stack software developer with
               experience building scalable infrastructure and high-quality
               backend systems.
@@ -244,7 +244,7 @@ export function HomeV2() {
           The `max-w-6xl px-6` wrapper matches the hero's, so the text's
           left edge lines up with the hero copy's on wide screens. */}
       <section className="relative flex h-dvh snap-start flex-col overflow-y-auto">
-        <div className="mx-auto w-full max-w-6xl px-6 pt-10">
+        <div className="mx-auto w-full max-w-6xl px-6 py-10">
           {/* Heading row: the `h2` stays untouched and semantic; the skills
               icons sit inline after it. `flex-wrap` drops the mask box to
               its own line below the heading on narrow viewports, where the
@@ -297,7 +297,7 @@ export function HomeV2() {
           <ProjectList inView={experienceInView} />
           {/* Faint divider between the project cards and the examples list:
               hairline — "Examples" — hairline, matching the cards' width. */}
-          <div className="mt-8 flex w-full max-w-2xl items-center gap-3">
+          <div className="mt-10 flex w-full max-w-2xl items-center gap-3">
             <span className="h-px flex-1 bg-white/10" />
             <span className="text-xs font-medium uppercase tracking-widest text-neutral-500">
               Examples
@@ -312,7 +312,7 @@ export function HomeV2() {
           fade-ups driven by servicesInView. Same left-aligned layout as
           the Experience screen, so the copy's edges line up. */}
       <section className="relative flex h-dvh snap-start flex-col overflow-y-auto">
-        <div className="mx-auto flex min-h-full w-full max-w-6xl flex-col px-6 pt-10">
+        <div className="mx-auto flex min-h-full w-full max-w-6xl flex-col px-6 py-10">
           <motion.h2
             initial={false}
             {...fadeUp(servicesInView, 0)}
@@ -381,7 +381,7 @@ export function HomeV2() {
           <motion.div
             initial={false}
             {...fadeUp(contactInView, 0.45)}
-            className="mt-4 flex flex-col items-center gap-2 sm:flex-row sm:gap-6"
+            className="mt-3 flex flex-col items-center gap-2 sm:flex-row sm:gap-6"
           >
             <a
               href="mailto:kmantnuser@gmail.com"
