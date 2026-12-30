@@ -13,10 +13,12 @@
  * with the skills icons inline after the heading: they slide out from
  * behind the title, which masks them, once the screen scrolls into view
  * and slide back behind it on the way out. The My Work cards sit below
- * the copy, fading up with the same in-view flag. A final Contact
- * screen — heading, email and GitHub links revealed with the shared
- * fade-up preset — closes the sequence. New screens slot in as sections
- * inside the snap scroller.
+ * the copy, fading up with the same in-view flag. A Services screen
+ * follows — heading, intro, and glass service rows stagger-fading up
+ * with its own in-view flag. A final Contact screen — heading, email
+ * and GitHub links revealed with the shared fade-up preset — closes
+ * the sequence. New screens slot in as sections inside the snap
+ * scroller.
  */
 
 import { useEffect, useRef, useState } from "react";
@@ -26,14 +28,44 @@ import { FADE_INITIAL, fadeUp } from "@/components/motion";
 import { ExampleList, ProjectList } from "@/components/home/my-work-section";
 import { SKILLS } from "@/components/home/skills-section";
 
-/** Scroll depths at which the Experience and Contact screens count as
- *  "in view", as fractions of the screen height: a screen is in view once
- *  the scroller is more than halfway to it and before the user is more
- *  than halfway to the screen after it (so its content fades back out
- *  once they scroll past). Contact is the final screen, so it has no
- *  upper bound. */
+/** Scroll depths at which the Experience, Services, and Contact screens
+ *  count as "in view", as fractions of the screen height: a screen is in
+ *  view once the scroller is more than halfway to it and before the user
+ *  is more than halfway to the screen after it (so its content fades
+ *  back out once they scroll past). Contact is the final screen, so it
+ *  has no upper bound. */
 const EXPERIENCE_IN_VIEW_FRACTION = 0.5;
-const CONTACT_IN_VIEW_FRACTION = 1.5;
+const SERVICES_IN_VIEW_FRACTION = 1.5;
+const CONTACT_IN_VIEW_FRACTION = 2.5;
+
+/** The Services screen's rows: what tnuser offers, in display order.
+ *  Placeholder copy — edit the text here. */
+const SERVICES = [
+  {
+    id: "full-stack",
+    title: "Full-stack development",
+    description:
+      "End-to-end web applications — Next.js and React frontends backed by Node.js or .NET services, designed, built, and shipped.",
+  },
+  {
+    id: "backend",
+    title: "Backend & API development",
+    description:
+      "Scalable backend systems and APIs — REST and WebSocket services built for reliability and clean growth.",
+  },
+  {
+    id: "data",
+    title: "Databases & infrastructure",
+    description:
+      "PostgreSQL schema design and queries, plus the Linux infrastructure to run it all — set up to stay fast and maintainable.",
+  },
+  {
+    id: "consulting",
+    title: "Consulting & maintenance",
+    description:
+      "Improvements, fixes, and honest advice on existing codebases — from one-off bugs to ongoing upkeep.",
+  },
+];
 
 export function HomeV2() {
   const modelRef = useRef<HTMLDivElement>(null);
@@ -47,6 +79,9 @@ export function HomeV2() {
   // True while the Experience screen is at least half scrolled into view —
   // drives the skills icons' masked slide out from behind its title.
   const [experienceInView, setExperienceInView] = useState(false);
+  // True while the Services screen is at least half scrolled into view —
+  // drives its copy and service rows' fade-up.
+  const [servicesInView, setServicesInView] = useState(false);
   // True while the Contact screen is at least half scrolled into view —
   // drives its copy and links' fade-up.
   const [contactInView, setContactInView] = useState(false);
@@ -75,6 +110,10 @@ export function HomeV2() {
       const screenHeight = window.innerHeight;
       setExperienceInView(
         depth >= screenHeight * EXPERIENCE_IN_VIEW_FRACTION &&
+          depth < screenHeight * SERVICES_IN_VIEW_FRACTION,
+      );
+      setServicesInView(
+        depth >= screenHeight * SERVICES_IN_VIEW_FRACTION &&
           depth < screenHeight * CONTACT_IN_VIEW_FRACTION,
       );
       setContactInView(depth >= screenHeight * CONTACT_IN_VIEW_FRACTION);
@@ -266,6 +305,47 @@ export function HomeV2() {
             <span className="h-px flex-1 bg-white/10" />
           </div>
           <ExampleList inView={experienceInView} />
+        </div>
+      </section>
+
+      {/* Services screen: heading, intro, and service rows, staggered
+          fade-ups driven by servicesInView. Same left-aligned layout as
+          the Experience screen, so the copy's edges line up. */}
+      <section className="relative flex h-dvh snap-start flex-col overflow-y-auto">
+        <div className="mx-auto w-full max-w-6xl px-6 pt-10">
+          <motion.h2
+            initial={false}
+            {...fadeUp(servicesInView, 0)}
+            className="text-3xl font-semibold text-white sm:text-4xl"
+          >
+            Services
+          </motion.h2>
+          <motion.p
+            initial={false}
+            {...fadeUp(servicesInView, 0.1)}
+            className="mt-3 max-w-xl text-base leading-relaxed text-neutral-400 sm:text-lg"
+          >
+            What I can do for you — from a first prototype to the
+            infrastructure that keeps it running.
+          </motion.p>
+          <ul className="mt-6 flex w-full max-w-2xl flex-col gap-3">
+            {SERVICES.map((service, i) => (
+              <motion.li
+                key={service.id}
+                initial={false}
+                {...fadeUp(servicesInView, 0.3 + i * 0.1)}
+              >
+                <div className="glass-card p-3">
+                  <h3 className="text-sm font-semibold text-white">
+                    {service.title}
+                  </h3>
+                  <p className="mt-0.5 text-xs leading-relaxed text-neutral-400">
+                    {service.description}
+                  </p>
+                </div>
+              </motion.li>
+            ))}
+          </ul>
         </div>
       </section>
 
