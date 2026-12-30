@@ -4,7 +4,8 @@
   --background: #0a0a0a;
   --foreground: #ededed;
 
-  /* Glass-card rows: children inset 12px derive an 8px concentric radius. */
+  /* Glass cards: 20px squircle radius; the class's own 12px padding gives
+   * direct children an 8px concentric radius (`rounded-lg` + `.squircle`). */
   --radius-card: 20px;
 }
 
@@ -31,10 +32,18 @@ body {
   display: none;
 }
 
+/* Concentric child corners: pair with `rounded-lg` inside a glass card
+ * (the card's 20px radius minus its 12px inset). */
+.squircle {
+  corner-shape: squircle;
+}
+
 /* Glass-card: a liquid-glass row of the "My Work" list. */
 .glass-card {
   border-radius: var(--radius-card);
   corner-shape: squircle;
+  /* The documented 12px inset: children use an 8px concentric radius. */
+  padding: 12px;
   background-color: rgba(255, 255, 255, 0.04);
   background-image: linear-gradient(
     135deg,

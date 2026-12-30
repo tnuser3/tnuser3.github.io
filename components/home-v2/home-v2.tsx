@@ -343,7 +343,7 @@ export function HomeV2() {
                 {...fadeUp(servicesInView, 0.3 + i * 0.1)}
                 className="h-full"
               >
-                <div className="glass-card flex h-full flex-col p-3">
+                <div className="glass-card flex h-full flex-col">
                   <h3 className="text-sm font-semibold text-white">
                     {service.title}
                   </h3>
@@ -354,7 +354,7 @@ export function HomeV2() {
                       drop a video, image, or canvas in here. `flex-1` fills
                       the card's leftover height; the min height keeps it
                       usable when rows can't stretch. */}
-                  <div className="mt-3 flex min-h-24 flex-1 items-center justify-center rounded-lg border border-dashed border-white/10 bg-white/[0.02]">
+                  <div className="mt-3 flex min-h-24 flex-1 items-center justify-center rounded-lg squircle border border-dashed border-white/10 bg-white/[0.02]">
                     <span className="text-[10px] uppercase tracking-widest text-neutral-500">
                       animation
                     </span>

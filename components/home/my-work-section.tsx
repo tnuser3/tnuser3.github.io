@@ -61,7 +61,7 @@ function GlassCardRow({
 }) {
   return (
     <motion.li initial={false} {...fadeUp(inView, 0.5 + index * 0.1)}>
-      <div className="glass-card flex items-center gap-4 p-3">
+      <div className="glass-card flex items-center gap-4">
         {item.image ? (
           /* eslint-disable-next-line @next/next/no-img-element */
           <img
@@ -71,10 +71,10 @@ function GlassCardRow({
             height={56}
             loading="lazy"
             decoding="async"
-            className="h-14 w-14 shrink-0 rounded-lg object-cover [corner-shape:squircle]"
+            className="squircle h-14 w-14 shrink-0 rounded-lg object-cover"
           />
         ) : (
-          <div className="h-14 w-14 shrink-0 rounded-lg bg-gradient-to-br from-white/10 to-white/5 [corner-shape:squircle]" />
+          <div className="squircle h-14 w-14 shrink-0 rounded-lg bg-gradient-to-br from-white/10 to-white/5" />
         )}
         <div className="min-w-0 flex-1 text-left">
           <h3 className="text-sm font-semibold text-white">{item.title}</h3>
