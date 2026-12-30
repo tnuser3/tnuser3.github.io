@@ -325,17 +325,24 @@ export function HomeV2() {
             {...fadeUp(servicesInView, 0.1)}
             className="mt-3 max-w-xl text-base leading-relaxed text-neutral-400 sm:text-lg"
           >
-            What I can do for you — from a first prototype to the
-            infrastructure that keeps it running.
+            Custom web development, application engineering, and server
+            infrastructure. From initial design to production deployment, I
+            build solutions tailored to your technical and business
+            requirements.
           </motion.p>
-          <ul className="mt-6 flex w-full max-w-2xl flex-col gap-3">
+          {/* The service rows: glass cards in a centered 2x2 grid (one
+              column on narrow screens), matching the Experience screen's
+              project cards; the rows stagger-fade in with the same
+              0.1s-per-row rhythm as the project cards. */}
+          <ul className="mx-auto mt-6 grid w-full max-w-2xl grid-cols-1 gap-3 sm:grid-cols-2">
             {SERVICES.map((service, i) => (
               <motion.li
                 key={service.id}
                 initial={false}
                 {...fadeUp(servicesInView, 0.3 + i * 0.1)}
+                className="h-full"
               >
-                <div className="glass-card p-3">
+                <div className="glass-card h-full p-3">
                   <h3 className="text-sm font-semibold text-white">
                     {service.title}
                   </h3>
