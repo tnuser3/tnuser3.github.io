@@ -312,7 +312,7 @@ export function HomeV2() {
           fade-ups driven by servicesInView. Same left-aligned layout as
           the Experience screen, so the copy's edges line up. */}
       <section className="relative flex h-dvh snap-start flex-col overflow-y-auto">
-        <div className="mx-auto w-full max-w-6xl px-6 pt-10">
+        <div className="mx-auto flex min-h-full w-full max-w-6xl flex-col px-6 pt-10">
           <motion.h2
             initial={false}
             {...fadeUp(servicesInView, 0)}
@@ -330,11 +330,12 @@ export function HomeV2() {
             build solutions tailored to your technical and business
             requirements.
           </motion.p>
-          {/* The service rows: glass cards in a centered 2x2 grid (one
-              column on narrow screens), matching the Experience screen's
-              project cards; the rows stagger-fade in with the same
+          {/* The service cards: glass cards in a 2x2 grid (one column on
+              narrow screens) that fills the screen's remaining width and
+              height; each card reserves space under its description for a
+              small animation. The cards stagger-fade in with the same
               0.1s-per-row rhythm as the project cards. */}
-          <ul className="mx-auto mt-6 grid w-full max-w-2xl grid-cols-1 gap-3 sm:grid-cols-2">
+          <ul className="mt-6 grid w-full flex-1 grid-cols-1 gap-3 sm:grid-cols-2 sm:grid-rows-2">
             {SERVICES.map((service, i) => (
               <motion.li
                 key={service.id}
@@ -342,13 +343,22 @@ export function HomeV2() {
                 {...fadeUp(servicesInView, 0.3 + i * 0.1)}
                 className="h-full"
               >
-                <div className="glass-card h-full p-3">
+                <div className="glass-card flex h-full flex-col p-3">
                   <h3 className="text-sm font-semibold text-white">
                     {service.title}
                   </h3>
                   <p className="mt-0.5 text-xs leading-relaxed text-neutral-400">
                     {service.description}
                   </p>
+                  {/* Animation slot: reserved space for a small animation —
+                      drop a video, image, or canvas in here. `flex-1` fills
+                      the card's leftover height; the min height keeps it
+                      usable when rows can't stretch. */}
+                  <div className="mt-3 flex min-h-24 flex-1 items-center justify-center rounded-lg border border-dashed border-white/10 bg-white/[0.02]">
+                    <span className="text-[10px] uppercase tracking-widest text-neutral-500">
+                      animation
+                    </span>
+                  </div>
                 </div>
               </motion.li>
             ))}
