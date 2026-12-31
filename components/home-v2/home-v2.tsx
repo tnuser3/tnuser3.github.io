@@ -15,10 +15,11 @@
  * and slide back behind it on the way out. The My Work cards sit below
  * the copy, fading up with the same in-view flag. A Services screen
  * follows — heading, intro, and glass service rows stagger-fading up
- * with its own in-view flag. A final Contact screen — heading, email
- * and GitHub links revealed with the shared fade-up preset — closes
- * the sequence. New screens slot in as sections inside the snap
- * scroller.
+ * with its own in-view flag, each row carrying a small themed
+ * animation (see service-animations.tsx). A final Contact screen —
+ * heading, email and GitHub links revealed with the shared fade-up
+ * preset — closes the sequence. New screens slot in as sections inside
+ * the snap scroller.
  */
 
 import { useEffect, useRef, useState } from "react";
@@ -27,6 +28,7 @@ import { createPlasmaHero } from "@/components/home-v2/plasma-hero-engine";
 import { FADE_INITIAL, fadeUp } from "@/components/motion";
 import { ExampleList, ProjectList } from "@/components/home/my-work-section";
 import { SKILLS } from "@/components/home/skills-section";
+import { SERVICE_ART } from "@/components/home-v2/service-animations";
 
 /** Scroll depths at which the Experience, Services, and Contact screens
  *  count as "in view", as fractions of the screen height: a screen is in
@@ -147,7 +149,7 @@ export function HomeV2() {
                 alignment. */}
             <div className="flex flex-wrap items-baseline justify-center gap-x-1 md:justify-start">
               <h1 className="text-4xl font-semibold text-white sm:text-5xl">
-                Hi, I&apos;m tnuser.
+                Hi, I&apos;m Niles.
               </h1>
               {/* Mask: a static `overflow-hidden` box that clips the slide. It
                   stays mounted so the reveal reads as text emerging from
@@ -310,7 +312,7 @@ export function HomeV2() {
 
       {/* Services screen: heading, intro, and service rows, staggered
           fade-ups driven by servicesInView. Same left-aligned layout as
-          the Experience screen, so the copy's edges line up. */}
+          the Experience screen, so the copy's edges line up. 
       <section className="relative flex h-dvh snap-start flex-col overflow-y-auto">
         <div className="mx-auto flex min-h-full w-full max-w-6xl flex-col px-6 py-10">
           <motion.h2
@@ -330,42 +332,34 @@ export function HomeV2() {
             build solutions tailored to your technical and business
             requirements.
           </motion.p>
-          {/* The service cards: glass cards in a 2x2 grid (one column on
-              narrow screens) that fills the screen's remaining width and
-              height; each card reserves space under its description for a
-              small animation. The cards stagger-fade in with the same
-              0.1s-per-row rhythm as the project cards. */}
           <ul className="mt-6 grid w-full flex-1 grid-cols-1 gap-3 sm:grid-cols-2 sm:grid-rows-2">
-            {SERVICES.map((service, i) => (
-              <motion.li
-                key={service.id}
-                initial={false}
-                {...fadeUp(servicesInView, 0.3 + i * 0.1)}
-                className="h-full"
-              >
-                <div className="glass-card flex h-full flex-col">
-                  <h3 className="text-sm font-semibold text-white">
-                    {service.title}
-                  </h3>
-                  <p className="mt-0.5 text-xs leading-relaxed text-neutral-400">
-                    {service.description}
-                  </p>
-                  {/* Animation slot: reserved space for a small animation —
-                      drop a video, image, or canvas in here. `flex-1` fills
-                      the card's leftover height; the min height keeps it
-                      usable when rows can't stretch. */}
-                  <div className="mt-3 flex min-h-24 flex-1 items-center justify-center rounded-lg squircle border border-dashed border-white/10 bg-white/[0.02]">
-                    <span className="text-[10px] uppercase tracking-widest text-neutral-500">
-                      animation
-                    </span>
+            {SERVICES.map((service, i) => {
+              const Art = SERVICE_ART[service.id];
+              return (
+                <motion.li
+                  key={service.id}
+                  initial={false}
+                  {...fadeUp(servicesInView, 0.3 + i * 0.1)}
+                  className="h-full"
+                >
+                  <div className="glass-card flex h-full flex-col">
+                    <h3 className="text-sm font-semibold text-white">
+                      {service.title}
+                    </h3>
+                    <p className="mt-0.5 text-xs leading-relaxed text-neutral-400">
+                      {service.description}
+                    </p>
+                    <div className="relative mt-3 min-h-24 flex-1 overflow-hidden rounded-lg squircle bg-white/[0.02] p-2">
+                      {Art ? <Art active={servicesInView} /> : null}
+                    </div>
                   </div>
-                </div>
-              </motion.li>
-            ))}
+                </motion.li>
+              );
+            })}
           </ul>
         </div>
       </section>
-
+*/}
       {/* Contact screen: the final screen — heading, email and GitHub,
           staggered fade-ups driven by contactInView (the shared preset).
           Centered. */}
